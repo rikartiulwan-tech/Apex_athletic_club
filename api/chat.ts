@@ -171,23 +171,42 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       parts: [{ text: msg.content }],
     }));
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents,
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        temperature: 0.7,
-        maxOutputTokens: 320,
-      },
-    });
+    const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"] as const;
+    let replyText = "";
+    let usedModel: string = GEMINI_MODELS[0];
+    let lastError: unknown;
 
-    const replyText =
-      response.text?.trim() || getDemoReply(latestUserMessage);
+    for (const modelName of GEMINI_MODELS) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION,
+            temperature: 0.7,
+            maxOutputTokens: 320,
+          },
+        });
+        const candidate = response.text?.trim();
+        if (candidate) {
+          replyText = candidate;
+          usedModel = modelName;
+          break;
+        }
+      } catch (err) {
+        lastError = err;
+        console.warn(`[Apex /api/chat] Model ${modelName} failed, trying fallback:`, err);
+      }
+    }
+
+    if (!replyText && lastError) {
+      throw lastError;
+    }
 
     sendJson(res, 200, {
-      reply: replyText,
+      reply: replyText || getDemoReply(latestUserMessage),
       demoMode: false,
-      model: "gemini-2.5-flash",
+      model: usedModel,
     });
   } catch (error) {
     console.error("[Apex /api/chat error]", error);
