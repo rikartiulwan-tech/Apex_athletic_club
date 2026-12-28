@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #0b0d10;
+    color: #f5f3ee;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 82% -8%, rgba(229, 184, 75, 0.08), transparent 40%),
+      radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.035), transparent 36%);
+  }
+
+  /* Refined dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0d10;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #232933;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #363f4e;
+  }
+}
+
+@layer utilities {
+  .luxury-card {
+    background-color: #14181f;
+    border: 1px solid #232933;
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset, 0 22px 54px -28px rgba(0, 0, 0, 0.82);
+  }
+
+  .gold-text-gradient {
+    background: linear-gradient(135deg, #f6dfa0 0%, #e5b84b 55%, #c99a2e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .animate-toast-in {
+    animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
